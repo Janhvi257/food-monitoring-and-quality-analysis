@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Price Monitoring</title>
+<meta name="description" content="Food Price Monitoring and Data Quality Analysis – DSV project by Janhavi P, Dayananda Sagar University">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<b>Food Price Monitor</b>
+<a href="#clean">Cleaning</a><a href="#quality">Data quality</a><a href="#trends">Trends</a><a href="#season">Seasons</a><a href="#cities">Cities</a><a href="#basket">Basket</a><a href="#findings">Findings</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<p class="tag">DSV project · 10 items · 5 cities · Jan 2025 – Oct 2026</p>
+<h1 style="margin-top:14px">Grocery prices can't be compared until they're cleaned</h1>
+<p class="lead">Three sources recorded the same groceries in three different ways. <b>8,165 of 10,506 records</b> needed fixing before a single trend could be trusted. This site shows how the data was cleaned and what it revealed.</p>
+<div class="board" id="board" role="list" aria-label="October 2026 average prices"></div>
+<p class="boardnote muted">National average, October 2026, ₹ per kg (per litre for milk and oil). Chip = change vs October 2025. Line = 95 weeks. Select an item to explore it.</p>
+<div class="stats">
+<div class="stat"><div class="big num">51<em>→</em>10</div><p>spellings of 10 items, e.g. Toor Dal, Arhar Dal, Tur Dal</p></div>
+<div class="stat"><div class="big num">26<em>→</em>5</div><p>spellings of 5 cities, e.g. Bombay, Bengluru, Panjim</p></div>
+<div class="stat"><div class="big num">15</div><p>typing errors caught, each about 10× too high</p></div>
+<div class="stat"><div class="big num">+19%</div><p>average rise in a family's monthly food basket</p></div>
+</div>
+</div></header>
+
+<section id="clean"><div class="wrap">
+<div class="sechead"><p class="tag">Step 1 · The problem</p><h2>Same groceries, three formats</h2>
+<p class="muted">Real rows from the three sources. Switch to <b>Cleaned</b> to see what the pipeline turns each one into.</p></div>
+<div class="toggle" role="group" aria-label="Show raw or cleaned rows"><button id="btnRaw" aria-pressed="true">Raw</button><button id="btnClean" aria-pressed="false">Cleaned</button></div>
+<div class="tbl"><table><thead><tr><th>Source</th><th>Date</th><th>Item</th><th>City</th><th>Price</th><th>What happened</th></tr></thead><tbody id="demo"></tbody></table></div>
+</div></section>
+
+<section id="method"><div class="wrap">
+<div class="sechead"><p class="tag">Step 2 · The pipeline</p><h2>Profile, clean, then compare</h2></div>
+<ol class="pipe" style="padding:0;margin:0">
+<li><span class="n">01</span><h3>Collect</h3><p>Load the supermarket CSV, online-app JSON and market-survey Excel exactly as they are.</p></li>
+<li><span class="n">02</span><h3>Profile</h3><p>Score each source on completeness, uniqueness, validity and consistency.</p></li>
+<li><span class="n">03</span><h3>Clean</h3><p>Map names, convert pack and quintal prices to ₹/kg, drop duplicates and blanks, catch outliers.</p></li>
+<li><span class="n">04</span><h3>Validate</h3><p>Log every fix and compare quality before and after.</p></li>
+<li><span class="n">05</span><h3>Analyse</h3><p>Compare sources and cities; measure trends, volatility and seasonality.</p></li>
+</ol>
+<div class="card" style="margin-top:28px;display:grid;gap:10px">
+<h3>Outlier rule</h3>
+<p class="num" style="font-size:18px">ratio = price ÷ median(same item, same city, same month)</p>
+<p class="muted">Flag when ratio &gt; 2.5 or &lt; 0.4. The median is used because the outliers themselves cannot pull it up, and comparing within the same month keeps real seasonal spikes such as July tomatoes.</p>
+</div>
+</div></section>
+
+<section id="quality"><div class="wrap">
+<div class="sechead"><p class="tag">Step 3 · Data quality</p><h2>Before and after cleaning</h2>
+<p class="muted">Share of raw rows kept, and how many spellings each source used for 10 items and 5 cities.</p></div>
+<div class="score" id="score"></div>
+</div></section>
+
+<section id="trends"><div class="wrap">
+<div class="sechead"><p class="tag">Result 1 · Trends and sources</p><h2 id="trendTitle">Weekly price</h2>
+<p class="muted">Pick an item. Thick line = consolidated price (median across sources, averaged over 5 cities). Thin lines = each source on its own.</p></div>
+<div class="chips" id="itemChips" role="group" aria-label="Choose item"></div>
+<div class="explore">
+<div class="card"><svg class="chart" id="trendChart" viewBox="0 0 760 360" role="img" aria-label="Weekly price chart"></svg>
+<div class="legend" id="srcLegend"></div></div>
+<div class="side" id="trendSide"></div>
+</div>
+</div></section>
+
+<section id="season"><div class="wrap">
+<div class="sechead"><p class="tag">Result 2 · Seasonality</p><h2>Tomato peaks in July, onion in October</h2>
+<p class="muted">Each month's average price as an index: 100 = the item's yearly average. Red is dearer than usual, green cheaper.</p></div>
+<div class="card tbl" style="margin-top:0"><div class="heat" id="heat"></div></div>
+</div></section>
+
+<section id="cities"><div class="wrap">
+<div class="sechead"><p class="tag">Result 3 · Cities</p><h2 id="cityTitle">City prices</h2>
+<p class="muted">Last 12 weeks, each city compared with the five-city average for the selected item. The item follows your choice above.</p></div>
+<div class="chips" id="itemChips2" role="group" aria-label="Choose item"></div>
+<div class="card" style="margin-top:20px"><svg class="chart" id="cityChart" viewBox="0 0 760 260" role="img" aria-label="City comparison chart"></svg></div>
+</div></section>
+
+<section id="basket"><div class="wrap">
+<div class="sechead"><p class="tag">Result 4 · Household impact</p><h2>A family food basket rose 19%</h2>
+<p class="muted">Monthly cost for a family of four: 10 kg rice, 8 kg atta, 2 kg tur dal, 3 kg sugar, 15 L milk, 4 kg onion, 4 kg tomato, 5 kg potato, 2 L groundnut oil, 1 kg salt. Select a city to highlight it.</p></div>
+<div class="card"><svg class="chart" id="basketChart" viewBox="0 0 760 340" role="img" aria-label="Food basket cost by city"></svg>
+<div class="legend" id="cityLegend"></div></div>
+</div></section>
+
+<section id="findings"><div class="wrap">
+<div class="sechead"><p class="tag">Summary</p><h2>Key findings</h2></div>
+<ol class="find" style="padding:0;margin:0">
+<li><span><b>Raw data isn't comparable.</b> 8,165 records needed at least one fix.</span></li>
+<li><span><b>The online app needed the most work:</b> 7,120 fixes for duplicates, text prices, names and pack sizes.</span></li>
+<li><span><b>Sources differ by policy:</b> supermarket +2.5%, online −1.1%, local market −4.7% vs the average.</span></li>
+<li><span><b>Every item got dearer</b> year on year; tomato most (+18.7%), sugar least (+2.1%).</span></li>
+<li><span><b>Vegetables drive volatility:</b> tomato CV 35%, onion 29%, potato 16%; staples near 3%.</span></li>
+<li><span><b>Peaks are predictable:</b> tomato in July, onion and potato in October.</span></li>
+<li><span><b>City gaps are real:</b> Bengaluru 11.9% below average, Panaji 7.5% above.</span></li>
+<li><span><b>The basket now costs ₹3,316–₹3,870</b> a month, up 19% on average since January 2025.</span></li>
+</ol>
+</div></section>
+
+<footer><div class="wrap grid">
+<div><p class="tag">Project</p><p style="margin-top:8px"><b>Food Price Monitoring and Data Quality Analysis</b><br>Data Science and Visualization · Janhavi P · USN ENG24CT0050</p>
+<p class="muted" style="margin-top:12px;font-size:14px">The price data is simulated to mimic Indian retail prices, including inflation, seasonal cycles and realistic recording errors. The same pipeline runs on real data from data.gov.in or Agmarknet by changing the column names.</p></div>
+<div><p class="tag">Built with</p><p style="margin-top:8px">Python · pandas · NumPy · regex · Matplotlib · Seaborn · Jupyter</p></div>
+<div><p class="tag">Dataset</p><p style="margin-top:8px" class="num">10,506 raw rows<br>9,962 clean rows<br>95 weeks</p></div>
+</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="data/site_data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
